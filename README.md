@@ -92,4 +92,4 @@ Power BI Desktop · Data Preprocessing · Dimensional Modelling · DAX · Intera
 - [Microsoft Power BI documentation](https://learn.microsoft.com/power-bi/)
 - [Microsoft DAX documentation](https://learn.microsoft.com/dax/)
 
-Academic data analytics and visualization project, RV University.
+Academic data analytics and visualization project.
