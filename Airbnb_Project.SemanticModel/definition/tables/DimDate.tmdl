@@ -1,0 +1,117 @@
+table DimDate
+	lineageTag: 07531cca-4571-4235-af34-641049609f3b
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 2083de27-5c00-4f06-a40f-8d4879d28023
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 390f5210-7ba1-4ba1-95d6-02e16c9c00d2
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 80f84ba2-f6bb-4c1c-aa00-f806d6bbb6ec
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: 0acaef63-6506-4c28-99a4-6370ff2b7f18
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 445f2de0-6be0-432f-a5f8-f9302fb7f6d0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		lineageTag: e88d7c13-453b-4ceb-90e8-fc63fad00185
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonth]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayName
+		lineageTag: c8bd4023-d67c-4342-9da8-a804fd814fcb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DayName]
+		sortByColumn: DayNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayNumber
+		formatString: 0
+		lineageTag: 6e21d3b8-6cae-43f7-b8ad-681414cd95ae
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [DayNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayType
+		lineageTag: 2f913de3-7b33-40f4-a090-a9cd595b11a6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DayType]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = calculated
+		mode: import
+		source =
+				
+				VAR StartDate =
+				    MIN(
+				        MIN(factreviews[review_date]),
+				        MIN(factcalendar[calendar_date])
+				    )
+				VAR EndDate =
+				    MAX(
+				        MAX(factreviews[review_date]),
+				        MAX(factcalendar[calendar_date])
+				    )
+				RETURN
+				    ADDCOLUMNS(
+				        CALENDAR(
+				            DATE(YEAR(StartDate), 1, 1),
+				            DATE(YEAR(EndDate), 12, 31)
+				        ),
+				        "Year", YEAR([Date]),
+				        "Month", FORMAT([Date], "MMMM"),
+				        "MonthNumber", MONTH([Date]),
+				        "Quarter", "Q" & QUARTER([Date]),
+				        "YearMonth", FORMAT([Date], "yyyy-MM"),
+				        "DayName", FORMAT([Date], "dddd"),
+				        "DayNumber", WEEKDAY([Date], 2),
+				        "DayType",
+				            IF(WEEKDAY([Date], 2) >= 6,
+				                "Weekend", "Weekday")
+				    )
+
+	annotation PBI_Id = 8c9caa697a034213a1d4be28e6690976
+

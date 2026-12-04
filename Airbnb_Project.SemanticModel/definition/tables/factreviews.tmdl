@@ -1,0 +1,129 @@
+table factreviews
+	lineageTag: 00281a06-8790-42fb-8644-4394fdfcef52
+
+	measure 'Total Reviews' =
+			
+			COUNTROWS(factreviews)
+		formatString: 0
+		lineageTag: 72b58e91-2bc8-49f7-ba61-d6f5bae6b6e8
+
+	measure 'Reviewed Listings' =
+			
+			DISTINCTCOUNT(factreviews[listing_id])
+		formatString: 0
+		lineageTag: fc240878-ce8a-4062-812c-d3bd239b8a8b
+
+	measure 'Average Reviews per Listing' =
+			
+			DIVIDE(
+			    [Total Reviews],
+			    [Total Listings],
+			    0
+			)
+		lineageTag: d5824da0-3cbf-4dbc-8554-b86581431b57
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Previous Month Reviews' =
+			
+			CALCULATE(
+			    [Total Reviews],
+			    DATEADD(DimDate[Date], -1, MONTH)
+			)
+		formatString: 0%;-0%;0%
+		lineageTag: 2ebe65c0-b59d-4605-9424-749e0715e8b5
+
+	measure 'Monthly Review Growth' =
+			
+			DIVIDE(
+			    [Total Reviews] - [Previous Month Reviews],
+			    [Previous Month Reviews]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e782206b-9163-45fc-b21a-711711ae77af
+
+	measure 'Rolling 30-Day Reviews' =
+			
+			CALCULATE(
+			    [Total Reviews],
+			    DATESINPERIOD(
+			        DimDate[Date],
+			        MAX(DimDate[Date]),
+			        -30,
+			        DAY
+			    )
+			)
+		formatString: 0
+		lineageTag: 04873abe-1cee-42fc-bcb2-d19e3d8fa3c8
+
+	column listing_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 48d11a85-c219-49c6-80bb-92de9b17313f
+		summarizeBy: none
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4242a477-4f5f-4140-b7e6-ff2d5cd51771
+		summarizeBy: none
+		sourceColumn: review_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition factreviews = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents("Z:\DVGB_Project\reviews.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				
+				    #"Promoted Headers" = Table.PromoteHeaders(
+				        Source, [PromoteAllScalars = true]
+				    ),
+				
+				    #"Selected Columns" = Table.SelectColumns(
+				        #"Promoted Headers",
+				        {"listing_id", "date"}
+				    ),
+				
+				    #"Renamed Columns" = Table.RenameColumns(
+				        #"Selected Columns",
+				        {{"date", "review_date"}}
+				    ),
+				
+				    #"Converted Empty Values to Null" = Table.ReplaceValue(
+				        #"Renamed Columns",
+				        "", null,
+				        Replacer.ReplaceValue,
+				        {"listing_id", "review_date"}
+				    ),
+				
+				    #"Changed Types" = Table.TransformColumnTypes(
+				        #"Converted Empty Values to Null",
+				        {
+				            {"listing_id", Int64.Type},
+				            {"review_date", type date}
+				        },
+				        "en-US"
+				    ),
+				
+				    #"Removed Invalid Rows" = Table.SelectRows(
+				        #"Changed Types",
+				        each [listing_id] <> null and [review_date] <> null
+				    )
+				
+				in
+				    #"Removed Invalid Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

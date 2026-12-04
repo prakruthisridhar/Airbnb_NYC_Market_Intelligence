@@ -1,0 +1,25 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dimlistings","factreviews","dimlocation","factcalendar"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dimlistings
+ref table DateTableTemplate_48d1c9f0-e5a1-48b5-832e-8c8c71432052
+ref table LocalDateTable_01f029b9-ccfa-4c0a-a6e9-bd2d2c95218d
+ref table factreviews
+ref table dimlocation
+ref table factcalendar
+ref table DimDate
+
+ref cultureInfo en-IN
+

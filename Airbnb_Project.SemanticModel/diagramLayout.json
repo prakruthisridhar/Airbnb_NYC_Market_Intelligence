@@ -1,0 +1,85 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 334.1847511806298,
+            "y": -50
+          },
+          "nodeIndex": "dimlistings",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 455.36163941535983,
+            "y": 424.32499263243477
+          },
+          "nodeIndex": "factreviews",
+          "nodeLineageTag": "00281a06-8790-42fb-8644-4394fdfcef52",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 23.065109177342265
+          },
+          "nodeIndex": "dimlocation",
+          "nodeLineageTag": "dc45565b-508c-49d8-9692-e652eb018cd2",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 701.36163941535983,
+            "y": 67
+          },
+          "nodeIndex": "factcalendar",
+          "nodeLineageTag": "4c68f9ed-80d8-421c-a71d-1498c35d5170",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 985.36163941535983,
+            "y": 201.16249631621736
+          },
+          "nodeIndex": "DimDate",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

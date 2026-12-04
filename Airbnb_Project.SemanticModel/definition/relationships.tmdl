@@ -1,0 +1,25 @@
+relationship bcaf9f5b-179b-43ef-93a4-4b0a87914f4d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dimlistings.last_review
+	toColumn: LocalDateTable_01f029b9-ccfa-4c0a-a6e9-bd2d2c95218d.Date
+
+relationship AutoDetected_eccda0cd-1ba1-4a89-bc27-039fbd2cd99d
+	fromColumn: factreviews.listing_id
+	toColumn: dimlistings.listing_id
+
+relationship AutoDetected_085ace65-a4eb-43df-83ba-06d07e780bb5
+	fromColumn: factcalendar.listing_id
+	toColumn: dimlistings.listing_id
+
+relationship 5e6ce093-d774-04b1-f9ba-5e28297f22c9
+	fromColumn: dimlistings.neighbourhood_key
+	toColumn: dimlocation.neighbourhood_key
+
+relationship 91a8298e-c34f-cd9e-8eb8-e293cef4bc9c
+	fromColumn: factcalendar.calendar_date
+	toColumn: DimDate.Date
+
+relationship 7b619563-301a-a24d-e209-1efb9c817b5c
+	fromColumn: factreviews.review_date
+	toColumn: DimDate.Date
+

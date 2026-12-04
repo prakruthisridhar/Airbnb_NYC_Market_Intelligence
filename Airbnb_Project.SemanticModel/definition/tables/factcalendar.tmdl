@@ -1,0 +1,142 @@
+table factcalendar
+	lineageTag: 4c68f9ed-80d8-421c-a71d-1498c35d5170
+
+	measure 'Total Calendar Nights' =
+			
+			COUNTROWS(factcalendar)
+		formatString: 0
+		lineageTag: c39a4427-a926-4f66-8de1-35865ba8df64
+
+	measure 'Available Nights' =
+			
+			CALCULATE(
+			    COUNTROWS(factcalendar),
+			    factcalendar[available] == TRUE()
+			)
+		formatString: 0
+		lineageTag: 7da8a532-a90d-4663-9e13-0f5f2bf447d1
+
+	measure 'Unavailable Nights' =
+			
+			CALCULATE(
+			    COUNTROWS(factcalendar),
+			    factcalendar[available] == FALSE()
+			)
+		formatString: 0
+		lineageTag: 1a5a7146-487f-492b-bdbd-d7371bf8245b
+
+	measure 'Availability Rate' =
+			
+			DIVIDE(
+			    [Available Nights],
+			    [Available Nights] + [Unavailable Nights]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d1b4ce48-074b-4e05-9a51-8f3ac61028f5
+
+	measure 'Unavailability Rate' =
+			
+			DIVIDE(
+			    [Unavailable Nights],
+			    [Available Nights] + [Unavailable Nights]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5db3ff25-ce2b-4d83-add3-2bfbe4cbf635
+
+	measure 'Weekend Availability Rate' =
+			
+			CALCULATE(
+			    [Availability Rate],
+			    DimDate[DayType] = "Weekend"
+			)
+		lineageTag: f138f599-8a04-49b0-b49d-da8a88cad3d2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Weekday Availability Rate' =
+			
+			CALCULATE(
+			    [Availability Rate],
+			    DimDate[DayType] = "Weekday"
+			)
+		lineageTag: b15183c4-1eec-4c8c-97b0-8f988ea5f653
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column listing_id
+		dataType: int64
+		formatString: 0
+		lineageTag: bc63808d-e943-488d-903b-846b6e8206b5
+		summarizeBy: none
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column calendar_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 16f6668b-b927-4fc2-a428-84fe7ced25d6
+		summarizeBy: none
+		sourceColumn: calendar_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column available
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 935ee4e3-107c-4f0a-925d-408eeb5170fb
+		summarizeBy: none
+		sourceColumn: available
+
+		annotation SummarizationSetBy = Automatic
+
+	partition factcalendar = m
+		mode: import
+		source =
+				let
+				    Source = File.Contents("C:\Users\Prakruthi\Downloads\Project\calendar.csv.gz"),
+				    #"Decompressed GZip" = Binary.Decompress(Source, Compression.GZip),
+				    #"Read CSV" = Csv.Document(
+				        #"Decompressed GZip",
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(
+				        #"Read CSV", [PromoteAllScalars = true]
+				    ),
+				    #"Kept Calendar Columns" = Table.SelectColumns(
+				        #"Promoted Headers", {"listing_id", "date", "available"}
+				    ),
+				    #"Renamed Date" = Table.RenameColumns(
+				        #"Kept Calendar Columns", {{"date", "calendar_date"}}
+				    ),
+				    #"Changed ID and Date Types" = Table.TransformColumnTypes(
+				        #"Renamed Date",
+				        {{"listing_id", Int64.Type}, {"calendar_date", type date}},
+				        "en-US"
+				    ),
+				    #"Removed ID and Date Errors" = Table.RemoveRowsWithErrors(
+				        #"Changed ID and Date Types", {"listing_id", "calendar_date"}
+				    ),
+				    #"Filtered Missing IDs and Dates" = Table.SelectRows(
+				        #"Removed ID and Date Errors",
+				        each [listing_id] <> null and [calendar_date] <> null
+				    ),
+				    #"Converted Availability" = Table.TransformColumns(
+				        #"Filtered Missing IDs and Dates",
+				        {{"available", each
+				            let Flag = Text.Lower(Text.Trim(_))
+				            in
+				                if Flag = "t" or Flag = "true" then true
+				                else if Flag = "f" or Flag = "false" then false
+				                else null,
+				            type nullable logical}}
+				    )
+				in
+				    #"Converted Availability"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

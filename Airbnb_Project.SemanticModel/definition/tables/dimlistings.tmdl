@@ -1,0 +1,501 @@
+table dimlistings
+	lineageTag: 20767bfd-4e91-4509-b23a-c46a7e57c200
+
+	measure 'Total Listings' =
+			
+			DISTINCTCOUNT(dimlistings[listing_id])
+		formatString: 0
+		lineageTag: b2474e00-a5be-4b44-a932-fa5d71218ba9
+
+	measure 'Total Hosts' =
+			
+			DISTINCTCOUNTNOBLANK(dimlistings[host_id])
+		formatString: 0
+		lineageTag: 48845721-15cd-4f83-90b7-a12d4f3bbc71
+
+	measure 'Average Nightly Price' =
+			
+			AVERAGE(dimlistings[price])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 6822a2b1-2b5c-4247-a6ef-72e54631a6e7
+
+	measure 'Median Nightly Price' =
+			
+			MEDIAN(dimlistings[price])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 7843eb61-24b8-49a9-b275-967c2723e910
+
+	measure 'Minimum Nightly Price' =
+			
+			MIN(dimlistings[price])
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: f0a9a736-a464-4596-a1ef-23b634380374
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Maximum Nightly Price' =
+			
+			MAX(dimlistings[price])
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 52c210fd-c24a-47ca-aea1-af85de2656f7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Listings with Valid Price' =
+			
+			COUNT(dimlistings[price])
+		formatString: 0
+		lineageTag: 4d5d70e9-bfcf-42cd-a409-e44bd348ef1a
+
+	measure 'Price Data Coverage' =
+			
+			DIVIDE(
+			    [Listings with Valid Price],
+			    [Total Listings],
+			    0
+			)
+		lineageTag: 35223b00-1ea8-4415-a3f2-2a0acaeab2fb
+
+		formatString: 0%
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Neighbourhood Price Rank' =
+			
+			IF(
+			    NOT ISBLANK([Average Nightly Price]),
+			    RANKX(
+			        FILTER(
+			            ALLSELECTED(dimlocation[neighbourhood]),
+			            NOT ISBLANK([Average Nightly Price])
+			        ),
+			        [Average Nightly Price],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			)
+		formatString: 0
+		lineageTag: bc08c90b-9ee8-41d2-8299-cdb90cf5738e
+
+	measure 'Listing Market Share' =
+			
+			DIVIDE(
+			    [Total Listings],
+			    CALCULATE(
+			        [Total Listings],
+			        ALLSELECTED(dimlocation)
+			    )
+			)
+		lineageTag: bb08eb71-1928-4e56-b160-5061433a8144
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Single Host Average Price' =
+			
+			CALCULATE(
+			    [Average Nightly Price],
+			    dimlistings[Host Category] = "Single Listing Host"
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 524318c3-6b16-4a06-9952-55d611fec2c2
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Multi Host Average Price' =
+			
+			CALCULATE(
+			    [Average Nightly Price],
+			    dimlistings[Host Category] = "Multi Listing Host"
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9b7f7259-a516-495f-8048-14a481ed4c9b
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Host Price Premium' =
+			
+			DIVIDE(
+			    [Multi Host Average Price] -
+			    [Single Host Average Price],
+			    [Single Host Average Price]
+			)
+		lineageTag: bcacd9ca-3366-4c6c-826c-8b4171bafe1e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Market Dashboard Title' =
+			
+			"Airbnb Market Intelligence | " &
+			SELECTEDVALUE(
+			    dimlocation[neighbourhood_group],
+			    "New York City"
+			)
+		lineageTag: 8ac5964c-a910-42c7-8369-d506664bc58b
+
+	column listing_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1150cd95-76ee-448a-ad48-e995eef6839b
+		summarizeBy: none
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_name
+		dataType: string
+		lineageTag: 3a195f3a-ad86-412c-a2e8-b733b97dc4a0
+		summarizeBy: none
+		sourceColumn: listing_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b109e7b5-3b2d-47c8-ac0d-df112fe84054
+		summarizeBy: sum
+		sourceColumn: host_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_name
+		dataType: string
+		lineageTag: 452f7277-8ee2-4ada-9fc8-d7baa9518eee
+		summarizeBy: none
+		sourceColumn: host_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_group
+		dataType: string
+		lineageTag: 57d56746-f0d5-40f0-91ff-a2d2a2c002bf
+		summarizeBy: none
+		sourceColumn: neighbourhood_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood
+		dataType: string
+		lineageTag: 9a333dc4-ec55-4e68-92bb-657adbb18c13
+		summarizeBy: none
+		sourceColumn: neighbourhood
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 09d4e3f3-d853-4601-a989-5768fcfdd893
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: b2db1934-af48-4bcd-8ca5-3f48453d5a08
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column room_type
+		dataType: string
+		lineageTag: 3c080433-83f9-4613-8f42-f635372c6ba7
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: aed4c360-455b-40b0-bd71-95e5f7b9ea6e
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column minimum_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: 8aa1e8d1-29ac-4ffd-a4c1-96c7593a4b82
+		summarizeBy: sum
+		sourceColumn: minimum_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_reviews
+		dataType: int64
+		formatString: 0
+		lineageTag: ed3225d8-507a-4c0c-ab64-1decc07681b2
+		summarizeBy: sum
+		sourceColumn: number_of_reviews
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_review
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0013a857-6526-412e-a6a6-f0539bb00cfd
+		summarizeBy: none
+		sourceColumn: last_review
+
+		variation Variation
+			isDefault
+			relationship: bcaf9f5b-179b-43ef-93a4-4b0a87914f4d
+			defaultHierarchy: LocalDateTable_01f029b9-ccfa-4c0a-a6e9-bd2d2c95218d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reviews_per_month
+		dataType: double
+		lineageTag: 66c9eb5a-9b80-4e02-b233-a47bdb68e509
+		summarizeBy: sum
+		sourceColumn: reviews_per_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column calculated_host_listings_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 1cf121b9-b901-49cc-ab2a-ee4f547b27bf
+		summarizeBy: sum
+		sourceColumn: calculated_host_listings_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column availability_365
+		dataType: int64
+		formatString: 0
+		lineageTag: a3b482b5-8e7f-4be1-a4d9-599dbe0058f4
+		summarizeBy: sum
+		sourceColumn: availability_365
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_reviews_ltm
+		dataType: int64
+		formatString: 0
+		lineageTag: 3741de72-fbcd-4579-baf2-f83691cfca9c
+		summarizeBy: sum
+		sourceColumn: number_of_reviews_ltm
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_key
+		dataType: string
+		lineageTag: fd281a94-da06-4488-a865-b23091fa6f41
+		summarizeBy: none
+		sourceColumn: neighbourhood_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Price Category' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(dimlistings[price]), "Unknown",
+			    dimlistings[price] <= 0, "Invalid",
+			    dimlistings[price] < 100, "Budget",
+			    dimlistings[price] < 200, "Mid-Range",
+			    dimlistings[price] < 400, "Premium",
+			    "Luxury"
+			)
+		lineageTag: e216d0db-e3d1-4eca-96d8-164eba212c6c
+		sortByColumn: 'Price Category Sort'
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Host Category' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(dimlistings[calculated_host_listings_count]), "Unknown",
+			    dimlistings[calculated_host_listings_count] = 1, "Single Listing Host",
+			    dimlistings[calculated_host_listings_count] > 1, "Multi Listing Host",
+			    "Unknown"
+			)
+		lineageTag: 8e9166c9-acb8-4e88-a6f1-5e64d464f839
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Availability Percentage' =
+			
+			DIVIDE(
+			    dimlistings[availability_365],
+			    365
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 66d232ef-9290-4d4c-8054-de5a745c0f45
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Review Status' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(dimlistings[number_of_reviews]), "Unknown",
+			    dimlistings[number_of_reviews] = 0, "Not Reviewed",
+			    "Reviewed"
+			)
+		lineageTag: b1b8a06b-49e4-4d7c-9b20-822395efc3d9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Price Category Sort' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(dimlistings[price]), 5,
+			    dimlistings[price] <= 0, 6,
+			    dimlistings[price] < 100, 1,
+			    dimlistings[price] < 200, 2,
+			    dimlistings[price] < 400, 3,
+			    4
+			)
+		formatString: 0
+		lineageTag: 5469867d-e6bb-4b18-8991-db293500884a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dimlistings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents("Z:\DVGB_Project\listings.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				
+				    #"Promoted Headers" = Table.PromoteHeaders(
+				        Source, [PromoteAllScalars = true]
+				    ),
+				
+				    #"Selected Columns" = Table.SelectColumns(
+				        #"Promoted Headers",
+				        {
+				            "id", "name", "host_id", "host_name",
+				            "neighbourhood_group", "neighbourhood",
+				            "latitude", "longitude", "room_type",
+				            "price", "minimum_nights", "number_of_reviews",
+				            "last_review", "reviews_per_month",
+				            "calculated_host_listings_count",
+				            "availability_365", "number_of_reviews_ltm"
+				        }
+				    ),
+				
+				    #"Renamed Columns" = Table.RenameColumns(
+				        #"Selected Columns",
+				        {
+				            {"id", "listing_id"},
+				            {"name", "listing_name"}
+				        }
+				    ),
+				
+				    #"Cleaned Text" = Table.TransformColumns(
+				        #"Renamed Columns",
+				        {
+				            {"listing_name", each Text.Trim(Text.Clean(_)), type text},
+				            {"host_name", each Text.Trim(Text.Clean(_)), type text},
+				            {"neighbourhood_group", each Text.Trim(Text.Clean(_)), type text},
+				            {"neighbourhood", each Text.Trim(Text.Clean(_)), type text},
+				            {"room_type", each Text.Trim(Text.Clean(_)), type text}
+				        }
+				    ),
+				
+				    #"Converted Empty Values to Null" = Table.ReplaceValue(
+				        #"Cleaned Text",
+				        "", null,
+				        Replacer.ReplaceValue,
+				        Table.ColumnNames(#"Cleaned Text")
+				    ),
+				
+				    #"Filled Missing Names" = Table.ReplaceValue(
+				        #"Converted Empty Values to Null",
+				        null, "Unnamed Listing",
+				        Replacer.ReplaceValue,
+				        {"listing_name"}
+				    ),
+				
+				    #"Filled Missing Host Names" = Table.ReplaceValue(
+				        #"Filled Missing Names",
+				        null, "Unknown Host",
+				        Replacer.ReplaceValue,
+				        {"host_name"}
+				    ),
+				
+				    #"Cleaned Price" = Table.TransformColumns(
+				        #"Filled Missing Host Names",
+				        {
+				            {"price", each
+				                let
+				                    p = try Number.FromText(
+				                        Text.Remove(Text.Trim(_), {"$", ","}),
+				                        "en-US"
+				                    ) otherwise null
+				                in
+				                    if p = null then null
+				                    else if p <= 0 then null
+				                    else p,
+				                Currency.Type}
+				        }
+				    ),
+				
+				    #"Changed Types" = Table.TransformColumnTypes(
+				        #"Cleaned Price",
+				        {
+				            {"listing_id", Int64.Type},
+				            {"host_id", Int64.Type},
+				            {"latitude", type number},
+				            {"longitude", type number},
+				            {"minimum_nights", Int64.Type},
+				            {"number_of_reviews", Int64.Type},
+				            {"last_review", type date},
+				            {"reviews_per_month", type number},
+				            {"calculated_host_listings_count", Int64.Type},
+				            {"availability_365", Int64.Type},
+				            {"number_of_reviews_ltm", Int64.Type}
+				        },
+				        "en-US"
+				    ),
+				
+				    #"Removed Invalid IDs" = Table.SelectRows(
+				        #"Changed Types",
+				        each [listing_id] <> null
+				    ),
+				
+				    #"Removed Duplicates" = Table.Distinct(
+				        #"Removed Invalid IDs",
+				        {"listing_id"}
+				    ),
+				
+				    #"Added Neighbourhood Key" = Table.AddColumn(
+				        #"Removed Duplicates",
+				        "neighbourhood_key",
+				        each [neighbourhood_group] & " | " & [neighbourhood],
+				        type text
+				    )
+				
+				in
+				    #"Added Neighbourhood Key"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
