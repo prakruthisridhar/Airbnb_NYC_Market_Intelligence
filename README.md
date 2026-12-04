@@ -11,6 +11,8 @@ An interactive **two-page Power BI market intelligence dashboard** exploring Air
 - **Airbnb Listings by Price Category:** Budget, Mid-Range, Premium and Luxury
 - **NYC Borough Shape Map:** geographic distribution of listings
 - Interactive borough, neighbourhood and room-type slicers
+  <img width="864" height="637" alt="Airbnb Dashboard" src="https://github.com/user-attachments/assets/5f484588-333b-47e3-bc0d-efd661ea2493" />
+
 
 ### Page 2 — Airbnb Host, Reviews & Availability Analytics
 - **KPI cards:** Total Reviews, Reviewed Listings, Availability Rate and Average Reviews per Listing
@@ -18,7 +20,7 @@ An interactive **two-page Power BI market intelligence dashboard** exploring Air
 - **Host Price Comparison:** single-listing versus multi-listing hosts
 - **Monthly Availability Rate:** variation in calendar availability
 - **Neighbourhood Market Opportunity Matrix:** compares listing counts, average nightly price, total reviews, availability rate and price data coverage by borough
-
+<img width="861" height="646" alt="Airbnb Dashboard Page 2" src="https://github.com/user-attachments/assets/5acbea14-420f-4b46-bfe9-bf1a51e5d0e6" />
 ## Key findings
 
 | Metric | Value |
